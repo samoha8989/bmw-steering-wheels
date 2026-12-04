@@ -1,0 +1,33 @@
+.bmw-wheel-carousel .hh-slides {
+  background: #d2d2d2 !important;
+}
+
+.bmw-wheel-carousel .hh-slide {
+  transition-duration: .25s;
+}
+
+.bmw-wheel-carousel .hh-slide img {
+  object-position: center !important;
+  filter: none;
+}
+
+.nt-hero .nt-cta .nt-btn.red {
+  background: #e22636;
+  color: #fff;
+}
+
+.nt-hero .nt-cta .nt-btn.red:hover {
+  background: #c91d2c;
+}
+
+@media (max-width: 900px) {
+  .mobile-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .nt-hero-photo.bmw-wheel-carousel .hh-caption {
+    display: none !important;
+  }
+}
