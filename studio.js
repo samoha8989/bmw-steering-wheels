@@ -41,18 +41,16 @@ const featureConfig=[{key:'heating',title:'Подогрев',icon:'heat',descrip
 // Wheel bounds [left, top, right, bottom] in each cover scaled to 400px wide.
 const HERO_BOUNDS = {
   'g72-dec03': [47, 134, 357, 429],
-  'g70-nov23': [42, 149, 344, 439],
-  'g71-nov23': [53, 171, 340, 445],
-  'g69-nov13': [17, 111, 381, 454],
-  'g68-nov13': [10, 129, 369, 474],
-  'g67-nov13': [28, 130, 374, 470],
-  'f83-nov13': [42, 123, 360, 442],
-  'f82-nov13': [49, 122, 376, 445],
   'f81-nov13': [32, 113, 371, 453],
+  'g68-nov13': [10, 129, 369, 474],
+  'g70-nov23': [42, 149, 344, 439],
   'f80-nov13': [28, 133, 362, 453],
-  'e17-nov13': [25, 109, 363, 449],
+  'g69-nov13': [17, 111, 381, 454],
+  'f83-nov13': [42, 123, 360, 442],
+  'g71-nov23': [53, 171, 340, 445],
+  'g67-nov13': [28, 130, 374, 470],
+  'f82-nov13': [49, 122, 376, 445],
 };
-const HERO_FIRST_HOLD_MS = 4000;
 const HERO_INTERVAL_MS = 2500;
 let heroOrder = null;
 function heroProducts() {
@@ -227,15 +225,13 @@ function scheduleHero() {
 
   const controls = new AbortController();
   const options = {signal: controls.signal};
-  let visible = false;
-  let hovered = box.matches(':hover') && matchMedia('(hover: hover)').matches;
-  let focused = box.contains(document.activeElement);
-  let first = heroIndex === 0;
+  const ready = new Set();
+  let visible = !('IntersectionObserver' in window);
+  let initialPhotoSettled = false;
   let timer;
-  let revision = 0;
-  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
+  const observer = !visible ? new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    restart();
+    syncTimer();
   }) : null;
 
   function show(index) {
@@ -248,45 +244,46 @@ function scheduleHero() {
     });
     const caption = box.querySelector('.hh-caption');
     if (caption) caption.outerHTML = heroCaption(heroProducts()[index]);
-    heroLoad(slides[(index + 1) % slides.length]);
   }
 
-  async function advance(run) {
+  function advance() {
     for (let offset = 1; offset < slides.length; offset++) {
       const next = (heroIndex + offset) % slides.length;
-      const image = heroLoad(slides[next]);
-      const ready = await image.decode().then(() => true, () => false);
-      if (run !== revision) return;
-      if (!ready) continue;
-      first = false;
+      if (!ready.has(next)) continue;
       show(next);
-      restart();
       return;
     }
   }
 
-  async function restart() {
-    const run = ++revision;
-    clearTimeout(timer);
-    if (!visible || hovered || focused || controls.signal.aborted) return;
-    // Let the first photo paint before counting how long it has been on screen.
-    await heroLoad(slides[heroIndex]).decode().catch(() => {});
-    if (run !== revision) return;
-    timer = setTimeout(() => advance(run), first ? HERO_FIRST_HOLD_MS : HERO_INTERVAL_MS);
+  function syncTimer() {
+    if (controls.signal.aborted || !visible || !initialPhotoSettled || box.contains(document.activeElement)) {
+      clearInterval(timer);
+      timer = undefined;
+      return;
+    }
+    timer ??= setInterval(advance, HERO_INTERVAL_MS);
   }
 
-  box.addEventListener('mouseenter', () => { hovered = true; restart(); }, options);
-  box.addEventListener('mouseleave', () => { hovered = false; restart(); }, options);
-  box.addEventListener('focusin', () => { focused = true; restart(); }, options);
-  box.addEventListener('focusout', event => { focused = box.contains(event.relatedTarget); restart(); }, options);
+  function prepare(index) {
+    return heroLoad(slides[index]).decode().then(() => ready.add(index), () => {});
+  }
+
+  box.addEventListener('focusin', syncTimer, options);
+  box.addEventListener('focusout', () => queueMicrotask(syncTimer), options);
   stopHero = () => {
-    revision++;
-    clearTimeout(timer);
+    clearInterval(timer);
     controls.abort();
     observer?.disconnect();
   };
-  if (observer) observer.observe(box);
-  else { visible = true; restart(); }
+  observer?.observe(box);
+  const start = heroIndex;
+  prepare(start).then(() => {
+    if (controls.signal.aborted) return;
+    initialPhotoSettled = true;
+    // Load the other covers while the first wheel is visible so the timer can stay fixed.
+    for (let offset = 1; offset < slides.length; offset++) prepare((start + offset) % slides.length);
+    syncTimer();
+  });
 }
 function refreshSavedButtons(){document.querySelectorAll('[data-fav]').forEach(el=>{const on=favorites.includes(el.dataset.fav);if(el.classList.contains('active')!==on){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on));const p=productKey(el.dataset.fav);el.setAttribute('aria-label',(on?'Убрать из избранного: ':'В избранное: ')+(p?NUM(p):''));});document.querySelectorAll('.compare-toggle').forEach(el=>{const on=compared.includes(el.dataset.compare);el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on));el.innerHTML=icon(on?'check':'compare')+(on?'Добавлен':'Сравнить');});updateCounts();paintDock();}
 function chooseFeature(key,value){if(!featureLabels[key]||!Object.hasOwn(featureLabels[key],value))return;selection[key]=value;save();updateFeatureUI();try{tg?.HapticFeedback?.selectionChanged()}catch{}}
