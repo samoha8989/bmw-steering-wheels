@@ -8,7 +8,7 @@ const storage={read(k,fallback){try{return JSON.parse(localStorage.getItem(k))??
 let selection=cleanState(storage.read('bmw.studio.v2',{}));selection.model='';selection.year='';
 let favorites=storage.read('bmw.studio.favorites',[]),compared=storage.read('bmw.studio.compare',[]);
 if(!Array.isArray(favorites))favorites=[];if(!Array.isArray(compared))compared=[];
-let catalog=[],currentView='',currentProduct=null,detailBranch='',photoIndex=0,visible=12,heroTimer,heroIndex=0,heroGeneration=0,parsedConfig='',lastRoute='',detailBack='#/catalog';
+let catalog=[],currentView='',currentProduct=null,detailBranch='',photoIndex=0,visible=12,heroIndex=0,parsedConfig='',lastRoute='',detailBack='#/catalog';
 const scrollPositions=new Map();
 const tg=window.Telegram?.WebApp,inTelegram=!!tg?.initData;
 const money=n=>n==null?'Уточним цену':new Intl.NumberFormat('ru-RU').format(n)+' ₽';
@@ -38,18 +38,44 @@ function steps(active){return `<nav class="steps" aria-label="Этапы под�
 function back(url,text='Назад'){return `<a class="back-link" href="${url}">${icon('back')}${text}</a>`;}
 const HOWTO={heating:'Посмотрите на штатный руль и панель рядом с ним: кнопка со значком руля и волнами означает, что подогрев есть. Ещё его можно найти в меню автомобиля. Не уверены — пришлите фото руля, проверим.',vibration:'Вибрация руля — это предупреждение о выезде из полосы. Если в машине есть кнопка или пункт меню «Предупреждение о выходе из полосы» и руль дрожит при пересечении разметки без поворотника — вибрация есть. Не уверены — пришлите фото руля и салона.',cruise:'Кнопки круиза обычно на левой стороне руля: значок спидометра со стрелкой, «SET», «RES». Если есть кнопки дистанции (значок машины с полосками) — это адаптивный круиз.'};
 const featureConfig=[{key:'heating',title:'Подогрев',icon:'heat',description:'Тёплый руль для холодного утра. Выберите нужную комплектацию.',options:[['yes','Нужен'],['no','Не нужен'],['unknown','Не знаю']]},{key:'vibration',title:'Вибрация',icon:'vibration',description:'Руль коротко вибрирует, если машина уходит с полосы. Нужна ли вибрация на новом руле?',options:[['yes','Нужна'],['no','Не нужна'],['unknown','Не знаю']]},{key:'cruise',title:'Круиз-контроль',icon:'cruise',description:'Нужны ли кнопки круиз-контроля на новом руле?',options:[['yes','Нужен'],['no','Не нужен'],['unknown','Не знаю']]}];
-// BMW catalogue covers shot on the same grey studio backdrop.
-const HERO_IDS = [
-  'g72-dec03', 'g70-nov23', 'g71-nov23', 'g69-nov13', 'g68-nov13', 'g67-nov13',
-  'f83-nov13', 'f82-nov13', 'f81-nov13', 'f80-nov13', 'e17-nov13',
-];
-const HERO_INTERVAL_MS = 1500;
+// Wheel bounds [left, top, right, bottom] in each cover scaled to 400px wide.
+const HERO_BOUNDS = {
+  'g72-dec03': [47, 134, 357, 429],
+  'g70-nov23': [42, 149, 344, 439],
+  'g71-nov23': [53, 171, 340, 445],
+  'g69-nov13': [17, 111, 381, 454],
+  'g68-nov13': [10, 129, 369, 474],
+  'g67-nov13': [28, 130, 374, 470],
+  'f83-nov13': [42, 123, 360, 442],
+  'f82-nov13': [49, 122, 376, 445],
+  'f81-nov13': [32, 113, 371, 453],
+  'f80-nov13': [28, 133, 362, 453],
+  'e17-nov13': [25, 109, 363, 449],
+};
+const HERO_FIRST_HOLD_MS = 4000;
+const HERO_INTERVAL_MS = 2500;
 let heroOrder = null;
 function heroProducts() {
-  heroOrder ??= HERO_IDS.map(id => catalog.find(p => p.id === id && brandOf(p) === 'BMW' && p.photos?.length)).filter(Boolean);
+  heroOrder ??= Object.keys(HERO_BOUNDS).map(id => catalog.find(p => p.id === id && brandOf(p) === 'BMW' && p.photos?.length)).filter(Boolean);
   return heroOrder;
 }
-function heroLoad(i){const el=document.querySelectorAll('#hero-visual .hh-slide img')[i];if(el&&el.dataset.src){el.src=el.dataset.src;el.removeAttribute('data-src');}}
+function heroPhotoStyle(id) {
+  const [left, top, right, bottom] = HERO_BOUNDS[id];
+  const scale = 82 / (right - left); // The widest part of the wheel fills 82% of the frame.
+  const photoWidth = 400 * scale;
+  const photoLeft = 50 - ((left + right) / 2) * scale;
+  const photoTop = 49 - ((top + bottom) / 2) * scale;
+  return `--hero-photo-width:${photoWidth.toFixed(3)}%;--hero-photo-left:${photoLeft.toFixed(3)}%;--hero-photo-top:${photoTop.toFixed(3)}%`;
+}
+function heroLoad(slide) {
+  const img = slide.querySelector('img');
+  if (img.dataset.src) {
+    img.src = img.dataset.src;
+    delete img.dataset.src;
+  }
+  slide.classList.add('framed');
+  return img;
+}
 function heroCaption(p){return `<a class="hh-caption" id="hero-caption" href="${productRoute(p)}"><span><b>Руль № ${esc(NUM(p))}</b><em>${esc(brandOf(p))} · ${modeName(p).toLowerCase()}</em></span><strong>${priceText(p)}</strong></a>`;}
 function heroContent() {
   const list = heroProducts();
@@ -60,7 +86,10 @@ function heroContent() {
     const active = index === heroIndex;
     const photoAttribute = active || index === nextIndex ? 'src' : 'data-src';
     const wheel = `Руль BMW № ${esc(NUM(product))}`;
-    return `<a class="hh-slide ${active ? 'active' : ''}" href="${productRoute(product)}" tabindex="${active ? 0 : -1}" aria-hidden="${!active}" aria-label="Открыть ${wheel}"><img ${photoAttribute}="${esc(product.photos[0])}?v=153" alt="${wheel}" ${active ? 'fetchpriority="high"' : ''} decoding="async"></a>`;
+    const src = `${esc(product.photos[0])}?v=153`;
+    const style = heroPhotoStyle(product.id);
+    const classes = active ? ' active framed' : '';
+    return `<a class="hh-slide${classes}" href="${productRoute(product)}" tabindex="${active ? 0 : -1}" aria-hidden="${!active}" aria-label="Открыть ${wheel}" style="${style};--hero-photo:url('${src}')"><img ${photoAttribute}="${src}" alt="${wheel}" ${active ? 'fetchpriority="high"' : ''} decoding="async"></a>`;
   });
   return `<div class="hh-slides">${slides.join('')}</div>${heroCaption(list[heroIndex])}`;
 }
@@ -163,7 +192,7 @@ function applyLegacy(parts){const [view,mode,branch]=parts;
 let revealObs=null;
 function observeReveal(){const els=main.querySelectorAll('.reveal:not(.in)');if(!('IntersectionObserver'in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){els.forEach(el=>el.classList.add('in'));return;}revealObs??=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealObs.unobserve(e.target);}}),{rootMargin:'0px 0px -6% 0px'});els.forEach(el=>revealObs.observe(el));}
 function render({keepScroll=false}={}){document.body.classList.remove('filters-open');
- const oldY=window.scrollY;window.BMWGallery?.close();clearInterval(heroTimer);heroGeneration++;
+ const oldY=window.scrollY;window.BMWGallery?.close();stopHero();
  if(lastRoute)scrollPositions.set(lastRoute,oldY);
  const raw=location.hash.replace(/^#\/?/,''),[path,query]=raw.split('?'),parts=path.split('/');parseShared(query);
  let view=path===''?'home':path==='configure/functions'?'features':path==='configure/car'?'car':parts[0];view=applyLegacy(parts)||view;if(!['home','pick','features','car','catalog','results','wheel','favorites','compare','build'].includes(view))view='home';if(view==='build'&&lastRoute!=='build')builderEnter();
@@ -188,9 +217,77 @@ function render({keepScroll=false}={}){document.body.classList.remove('filters-o
  const restore=keepScroll?oldY:['catalog','results'].includes(view)?scrollPositions.get(raw)||0:0;
  window.scrollTo({top:restore,behavior:'instant'});main.focus({preventScroll:true});lastRoute=raw;
 }
-function changeHero(index){const box=document.getElementById('hero-visual');if(!box)return;const list=heroProducts();if(!list.length)return;heroIndex=(index+list.length)%list.length;heroLoad(heroIndex);heroLoad((heroIndex+1)%list.length);box.querySelectorAll('.hh-slide').forEach((el,i)=>{const on=i===heroIndex;el.classList.toggle('active',on);el.setAttribute('aria-hidden',String(!on));el.tabIndex=on?0:-1;});const cap=document.getElementById('hero-caption');if(cap)cap.outerHTML=heroCaption(list[heroIndex]);}
-let heroPaused=false,heroVisible=true,heroObserver=null;
-function scheduleHero(){clearInterval(heroTimer);heroObserver?.disconnect();if(currentView!=='home'||heroProducts().length<2||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const box=document.getElementById('hero-visual');if(box&&'IntersectionObserver'in window){heroObserver=new IntersectionObserver(([e])=>{heroVisible=e.isIntersecting});heroObserver.observe(box);if(!box.dataset.bound){box.dataset.bound='1';const pause=()=>{heroPaused=true;clearTimeout(scheduleHero.resume);scheduleHero.resume=setTimeout(()=>heroPaused=false,9000)};box.addEventListener('pointerdown',pause);box.addEventListener('mouseenter',()=>heroPaused=true);box.addEventListener('mouseleave',()=>heroPaused=false);box.addEventListener('focusin',pause);}}heroTimer=setInterval(()=>{if(!heroPaused&&heroVisible)changeHero(heroIndex+1)},HERO_INTERVAL_MS);}
+let stopHero = () => {};
+function scheduleHero() {
+  stopHero();
+  const box = document.getElementById('hero-visual');
+  if (!box || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const slides = [...box.querySelectorAll('.hh-slide')];
+  if (slides.length < 2) return;
+
+  const controls = new AbortController();
+  const options = {signal: controls.signal};
+  let visible = false;
+  let hovered = box.matches(':hover') && matchMedia('(hover: hover)').matches;
+  let focused = box.contains(document.activeElement);
+  let first = heroIndex === 0;
+  let timer;
+  let revision = 0;
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    restart();
+  }) : null;
+
+  function show(index) {
+    heroIndex = index;
+    slides.forEach((slide, i) => {
+      const active = i === index;
+      slide.classList.toggle('active', active);
+      slide.setAttribute('aria-hidden', String(!active));
+      slide.tabIndex = active ? 0 : -1;
+    });
+    const caption = box.querySelector('.hh-caption');
+    if (caption) caption.outerHTML = heroCaption(heroProducts()[index]);
+    heroLoad(slides[(index + 1) % slides.length]);
+  }
+
+  async function advance(run) {
+    for (let offset = 1; offset < slides.length; offset++) {
+      const next = (heroIndex + offset) % slides.length;
+      const image = heroLoad(slides[next]);
+      const ready = await image.decode().then(() => true, () => false);
+      if (run !== revision) return;
+      if (!ready) continue;
+      first = false;
+      show(next);
+      restart();
+      return;
+    }
+  }
+
+  async function restart() {
+    const run = ++revision;
+    clearTimeout(timer);
+    if (!visible || hovered || focused || controls.signal.aborted) return;
+    // Let the first photo paint before counting how long it has been on screen.
+    await heroLoad(slides[heroIndex]).decode().catch(() => {});
+    if (run !== revision) return;
+    timer = setTimeout(() => advance(run), first ? HERO_FIRST_HOLD_MS : HERO_INTERVAL_MS);
+  }
+
+  box.addEventListener('mouseenter', () => { hovered = true; restart(); }, options);
+  box.addEventListener('mouseleave', () => { hovered = false; restart(); }, options);
+  box.addEventListener('focusin', () => { focused = true; restart(); }, options);
+  box.addEventListener('focusout', event => { focused = box.contains(event.relatedTarget); restart(); }, options);
+  stopHero = () => {
+    revision++;
+    clearTimeout(timer);
+    controls.abort();
+    observer?.disconnect();
+  };
+  if (observer) observer.observe(box);
+  else { visible = true; restart(); }
+}
 function refreshSavedButtons(){document.querySelectorAll('[data-fav]').forEach(el=>{const on=favorites.includes(el.dataset.fav);if(el.classList.contains('active')!==on){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on));const p=productKey(el.dataset.fav);el.setAttribute('aria-label',(on?'Убрать из избранного: ':'В избранное: ')+(p?NUM(p):''));});document.querySelectorAll('.compare-toggle').forEach(el=>{const on=compared.includes(el.dataset.compare);el.classList.toggle('active',on);el.setAttribute('aria-pressed',String(on));el.innerHTML=icon(on?'check':'compare')+(on?'Добавлен':'Сравнить');});updateCounts();paintDock();}
 function chooseFeature(key,value){if(!featureLabels[key]||!Object.hasOwn(featureLabels[key],value))return;selection[key]=value;save();updateFeatureUI();try{tg?.HapticFeedback?.selectionChanged()}catch{}}
 function showResults(){
@@ -240,7 +337,6 @@ document.addEventListener('click',event=>{
  if(el.hasAttribute('data-thumb')){changePhoto(Number(el.dataset.thumb));return;}
  if(el.hasAttribute('data-photo-step')){changePhoto(photoIndex+Number(el.dataset.photoStep));return;}
  if(el.hasAttribute('data-share')){share();return;}
- if(el.hasAttribute('data-hero')){changeHero(Number(el.dataset.hero));heroPaused=true;clearTimeout(scheduleHero.resume);scheduleHero.resume=setTimeout(()=>heroPaused=false,9000);return;}
  if(el.dataset.homeMode){event.preventDefault();const mode=el.dataset.homeMode;selection={...selection,brand:'',series:'',branch:'',model:'',year:'',availability:mode,q:'',budget:''};save();visible=12;location.hash='#/catalog';return;}
  if(el.dataset.clear){const k=el.dataset.clear;if(k==='all'){selection={...selection,brand:'',series:'',branch:'',model:'',year:'',heating:'unknown',vibration:'unknown',cruise:'unknown',availability:'all',q:'',budget:''};}else if(k==='car'){selection={...selection,brand:'',series:'',branch:'',model:'',year:'',availability:selection.availability==='order'?'order':selection.availability};}else if(['heating','vibration','cruise'].includes(k))selection[k]='unknown';else if(k==='availability')selection.availability='all';else selection[k]='';save();visible=12;render({keepScroll:true});return;}
  if(el.hasAttribute('data-open-filters')){document.body.classList.add('filters-open');return;}

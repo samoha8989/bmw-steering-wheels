@@ -7,8 +7,39 @@
 }
 
 .bmw-wheel-carousel .hh-slide img {
-  object-position: center !important;
+  position: absolute;
+  left: var(--hero-photo-left);
+  top: var(--hero-photo-top);
+  width: var(--hero-photo-width);
+  height: auto;
+  max-width: none;
   filter: none;
+}
+
+/* Continue a narrow strip of the backdrop through any extra space at the sides. */
+.bmw-wheel-carousel .hh-slide.framed::before,
+.bmw-wheel-carousel .hh-slide.framed::after {
+  content: "";
+  position: absolute;
+  top: var(--hero-photo-top);
+  height: calc(var(--hero-photo-width) * 4 / 3);
+  background-image: var(--hero-photo);
+  background-repeat: no-repeat;
+  background-size: 10000% 100%;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+
+.bmw-wheel-carousel .hh-slide.framed::before {
+  left: 0;
+  width: max(0px, var(--hero-photo-left));
+  background-position: left center;
+}
+
+.bmw-wheel-carousel .hh-slide.framed::after {
+  right: 0;
+  width: max(0px, calc(100% - var(--hero-photo-left) - var(--hero-photo-width)));
+  background-position: right center;
 }
 
 .nt-hero .nt-cta .nt-btn.red {
@@ -27,6 +58,10 @@
 }
 
 @media (max-width: 700px) {
+  .nt-hero-photo.hh-visual.bmw-wheel-carousel {
+    aspect-ratio: 1 !important;
+  }
+
   .nt-hero-photo.bmw-wheel-carousel .hh-caption {
     display: none !important;
   }
