@@ -4694,6 +4694,119 @@
   "displayNumber": "F76"
  },
  {
+  "id": "g73-dec05",
+  "series": "G",
+  "material": "Двухцветная метка, перфорированные боковины и серебристые накладки",
+  "photos": [
+   "photos/g73-dec05-1.webp"
+  ],
+  "thumb": "thumbs/g73-dec05.webp",
+  "framedCover": true,
+  "prices": {},
+  "priceOnRequest": true,
+  "availability": "order",
+  "displayNumber": "G73"
+ },
+ {
+  "id": "g74-dec05",
+  "series": "G",
+  "material": "Глянцевый обод с цветными вкраплениями и перфорированными боковинами",
+  "photos": [
+   "photos/g74-dec05-1.webp"
+  ],
+  "thumb": "thumbs/g74-dec05.webp",
+  "framedCover": true,
+  "prices": {},
+  "priceOnRequest": true,
+  "availability": "order",
+  "displayNumber": "G74"
+ },
+ {
+  "id": "g75-dec05",
+  "series": "G",
+  "material": "Глянцевый обод с плоским низом и тёмные накладки",
+  "photos": [
+   "photos/g75-dec05-1.webp"
+  ],
+  "thumb": "thumbs/g75-dec05.webp",
+  "framedCover": true,
+  "prices": {},
+  "priceOnRequest": true,
+  "availability": "order",
+  "displayNumber": "G75"
+ },
+ {
+  "id": "g76-dec05",
+  "series": "G",
+  "material": "Трёхцветная метка, отделка с рисунком карбона и красные кнопки",
+  "photos": [
+   "photos/g76-dec05-1.webp"
+  ],
+  "thumb": "thumbs/g76-dec05.webp",
+  "framedCover": true,
+  "prices": {},
+  "priceOnRequest": true,
+  "availability": "order",
+  "displayNumber": "G76"
+ },
+ {
+  "id": "g77-dec05",
+  "series": "G",
+  "material": "Чёрный обод с плоским низом и серебристая отделка кнопок",
+  "photos": [
+   "photos/g77-dec05-1.webp"
+  ],
+  "thumb": "thumbs/g77-dec05.webp",
+  "framedCover": true,
+  "prices": {},
+  "priceOnRequest": true,
+  "availability": "order",
+  "displayNumber": "G77"
+ },
+ {
+  "id": "g78-dec05",
+  "series": "G",
+  "material": "Чёрный обод с плоским низом и тёмная отделка кнопок",
+  "photos": [
+   "photos/g78-dec05-1.webp"
+  ],
+  "thumb": "thumbs/g78-dec05.webp",
+  "framedCover": true,
+  "prices": {},
+  "priceOnRequest": true,
+  "availability": "order",
+  "displayNumber": "G78"
+ },
+ {
+  "id": "g79-dec05",
+  "series": "G",
+  "material": "Красная метка, ворсовые боковины и отделка с рисунком карбона",
+  "photos": [
+   "photos/g79-dec05-1.webp"
+  ],
+  "thumb": "thumbs/g79-dec05.webp",
+  "framedCover": true,
+  "prices": {},
+  "priceOnRequest": true,
+  "availability": "order",
+  "displayNumber": "G79"
+ },
+ {
+  "id": "g80-dec05",
+  "series": "G",
+  "material": "Оранжевая метка, ворсовые боковины и накладка M Performance",
+  "photos": [
+   "photos/g80-dec05-1.webp"
+  ],
+  "thumb": "thumbs/g80-dec05.webp",
+  "framedCover": true,
+  "prices": {},
+  "priceOnRequest": true,
+  "availability": "order",
+  "displayNumber": "G80",
+  "illustration": true
+ },
+ {
   "id": "187",
   "series": "G",
   "photos": [

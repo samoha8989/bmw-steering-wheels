@@ -284,11 +284,13 @@ def card(rel, p, branch=None, alt_for=None):
     price = f'от{NBSP}{money(pr)}' if pr else 'Цена по запросу'
     mode = 'В наличии' if p['availability'] == 'stock' else 'Под заказ'
     mat = p.get('material')
+    media_label = '<p class="mat">Визуализация</p>' if p.get('illustration') else ''
     href = f'{rel}rul/{WHEEL_SLUG[p["id"]]}/'
     return (f'<article class="card"><a class="card-img" href="{href}"><img src="{rel}{src}" width="{w}" height="{h}" '
             f'loading="lazy" decoding="async" alt="{esc(alt)}"></a><div class="card-body">'
             f'<span class="tag{" stock" if p["availability"] == "stock" else ""}">{mode}</span>'
             f'<h3><a href="{href}">Руль № {esc(num)}</a></h3>'
+            + media_label
             + (f'<p class="mat">{esc(mat)}</p>' if mat else '') +
             f'<p class="price">{price}</p></div></article>')
 
@@ -574,8 +576,10 @@ def build_lists():
             bodies += [(c, n, BODY_SLUG[('U', c, n)]) for c, n in BODIES['U']]
         h1 = f'Рули BMW {SERIES_TITLE[s]}'
         title = f'Руль BMW {SERIES_TITLE[s]} — все кузова, цены и фото | {BRAND}'
+        catalogue_note = ('В карточках указаны комплектации, цены или пометка «Цена по запросу».' if s == 'G'
+                          else 'У каждого есть реальные фотографии, цена «от» и комплектации.')
         intro = [f'В каталоге {len(wheels)} {plural(len(wheels), ("руль", "руля", "рулей"))} для {SERIES_NAME[s]}. '
-                 f'У каждого есть реальные фотографии, цена «от» и комплектации. Выберите свой кузов, чтобы увидеть подборку, или пролистайте весь список.',
+                 f'{catalogue_note} Выберите свой кузов, чтобы увидеть подборку, или пролистайте весь список.',
                  series_facts(s, wheels) + ' Совместимость подтверждаем перед заказом по кузову, году и фото вашего штатного руля.']
         out.append(listing_page(f'ruli/{SERIES_SLUG[s]}/', s, h1, title, intro, wheels,
                                 [('Главная', 'index.html'), ('Рули по кузовам', 'ruli/'), (h1, None)],
@@ -624,8 +628,11 @@ def build_wheel(p, order):
     # фото
     imgs = []
     for i, ph in enumerate(p['photos']):
+        if i == 0 and p.get('framedCover'):
+            ph = thumb_of(p)
         w, h = img_size(ph)
-        alt = f'Руль № {num} для {sname}, фото {i + 1}' + (f' — {short}' if short and i == 0 else '')
+        media = 'визуализация' if p.get('illustration') else f'фото {i + 1}'
+        alt = f'Руль № {num} для {sname}, {media}' + (f' — {short}' if short and i == 0 else '')
         attrs = 'fetchpriority="high"' if i == 0 else 'loading="lazy"'
         imgs.append(f'<img src="{rel}{ph}" width="{w}" height="{h}" {attrs} decoding="async" alt="{esc(alt)}">')
     gallery = f'<div class="gallery">{"".join(imgs)}</div>'
@@ -657,6 +664,8 @@ def build_wheel(p, order):
     facts = [f'Руль № {num} из каталога {sname}.', mode]
     if mat:
         facts.append(f'Материалы и отделка: {mat}.')
+    if p.get('illustration'):
+        facts.append('На изображении визуализация руля. Внешний вид и комплектацию подтвердим перед заказом.')
     if p.get('hasScreen'):
         facts.append('Руль с экраном.')
     if p.get('video'):
@@ -687,6 +696,7 @@ def build_wheel(p, order):
     msg = f'Хочу руль № {num} ({sname})'
     main = (crumbs_html(rel, crumbs) + f'<h1>{esc(h1)}</h1>'
             + f'<div class="wheel-top">{gallery}<div class="wheel-info"><span class="tag{" stock" if stock else ""}">{"В наличии" if stock else "Под заказ"}</span>'
+              f'{"<p class=hint>Визуализация</p>" if p.get("illustration") else ""}'
               f'{price_line}{ptable}'
               f'<div class="cta"><a class="btn primary" href="{esc(tg_link(msg))}" data-buy="{esc(p["id"])}" data-buy-label="Заказать в Telegram (страница руля)" rel="noopener">Заказать в Telegram</a>'
               f'<a class="btn" href="{spa}">Открыть в каталоге</a></div>'
