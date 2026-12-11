@@ -7239,5 +7239,101 @@
     "priceOnRequest": true,
     "availability": "order",
     "displayNumber": "G87"
+  },
+  {
+    "id": "g88-dec11b",
+    "series": "G",
+    "material": "Чёрная алькантара, красная метка, карбоновая накладка и красные кнопки M1/M2",
+    "photos": [
+      "photos/g88-dec11b-1.webp",
+      "photos/g88-dec11b-2.webp",
+      "photos/g88-dec11b-3.webp",
+      "photos/g88-dec11b-4.webp",
+      "photos/g88-dec11b-5.webp",
+      "photos/g88-dec11b-6.webp",
+      "photos/g88-dec11b-7.webp"
+    ],
+    "thumb": "thumbs/g88-dec11b.webp",
+    "prices": {
+      "default": {}
+    },
+    "priceOnRequest": true,
+    "availability": "order",
+    "displayNumber": "G88"
+  },
+  {
+    "id": "g89-dec11b",
+    "series": "G",
+    "material": "Чёрная алькантара, карбоновая накладка с серебристой вставкой",
+    "photos": [
+      "photos/g89-dec11b-1.webp",
+      "photos/g89-dec11b-2.webp",
+      "photos/g89-dec11b-3.webp",
+      "photos/g89-dec11b-4.webp",
+      "photos/g89-dec11b-5.webp"
+    ],
+    "thumb": "thumbs/g89-dec11b.webp",
+    "prices": {
+      "default": {}
+    },
+    "priceOnRequest": true,
+    "availability": "order",
+    "displayNumber": "G89"
+  },
+  {
+    "id": "g90-dec11b",
+    "series": "G",
+    "material": "Карбон + перфорированная кожа, M-метка и цветная строчка",
+    "photos": [
+      "photos/g90-dec11b-1.webp",
+      "photos/g90-dec11b-2.webp",
+      "photos/g90-dec11b-3.webp",
+      "photos/g90-dec11b-4.webp",
+      "photos/g90-dec11b-5.webp",
+      "photos/g90-dec11b-6.webp",
+      "photos/g90-dec11b-7.webp"
+    ],
+    "thumb": "thumbs/g90-dec11b.webp",
+    "prices": {
+      "default": {}
+    },
+    "priceOnRequest": true,
+    "availability": "order",
+    "displayNumber": "G90"
+  },
+  {
+    "id": "m062-dec11b",
+    "series": "Mercedes",
+    "material": "Кованый карбон + перфорированная кожа, чёрные кнопки",
+    "photos": [
+      "photos/m062-dec11b-1.webp",
+      "photos/m062-dec11b-2.webp",
+      "photos/m062-dec11b-3.webp",
+      "photos/m062-dec11b-4.webp",
+      "photos/m062-dec11b-5.webp",
+      "photos/m062-dec11b-6.webp"
+    ],
+    "thumb": "thumbs/m062-dec11b.webp",
+    "prices": {
+      "default": {}
+    },
+    "priceOnRequest": true,
+    "availability": "order",
+    "displayNumber": "M062"
+  },
+  {
+    "id": "g91-dec11b",
+    "series": "G",
+    "material": "Кованый карбон + коричневая перфорированная кожа, коричневая подушка",
+    "photos": [
+      "photos/g91-dec11b-1.webp"
+    ],
+    "thumb": "thumbs/g91-dec11b.webp",
+    "prices": {
+      "default": {}
+    },
+    "priceOnRequest": true,
+    "availability": "order",
+    "displayNumber": "G91"
   }
 ]
