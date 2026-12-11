@@ -87,3 +87,8 @@
     display: none !important;
   }
 }
+
+/* Keep both catalogue and custom wheel choices visible on small screens. */
+.nt-home .nt-cta{flex-wrap:wrap;gap:12px}
+.nt-home .nt-cta .nt-btn.line{border:1px solid currentColor;color:inherit;background:transparent}
+@media(max-width:600px){.nt-home .nt-cta .nt-btn{width:100%;justify-content:center}}
