@@ -658,7 +658,7 @@ def build_wheel(p, order):
                 if k in opt:
                     rows.append(f'<tr><th scope="row">{pre}{label[k]}</th><td>{money(opt[k])}</td></tr>')
     ptable = ('<table class="tbl"><tbody>' + ''.join(rows) + '</tbody></table>') if rows else '<p>Цена по запросу</p>'
-    price_line = f'<p class="bigprice">от{NBSP}{money(pr)}</p>' if pr else ''
+    price_line = '<p class="bigprice">Цена по запросу</p>' if p.get('priceOnRequest') else (f'<p class="bigprice">от{NBSP}{money(pr)}</p>' if pr else '')
     mode = ('В наличии — отправляем в день заказа, оплата при получении.' if stock
             else 'Под заказ — изготовление около трёх недель.')
     facts = [f'Руль № {num} из каталога {sname}.', mode]
