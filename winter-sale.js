@@ -15,7 +15,7 @@
       const old = document.createElement('s');
       old.className = 'sale-old';
       old.setAttribute('aria-label', 'Цена до скидки');
-      old.textContent = (/^от\s/i.test(text) ? 'от ' : '') + amounts.map(n => money(Math.round(n / .7))).join('–');
+      old.textContent = (/^от\s/i.test(text) ? 'от ' : '') + amounts.map(n => money(Math.ceil((n / .7 - 900) / 1000) * 1000 + 900)).join('–');
       el.append(old);
     }
     const badge = document.createElement('span');
