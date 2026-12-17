@@ -258,6 +258,7 @@ def page(depth, path, title, desc, main, ld_html='', image=None, data=None, noin
 <link rel="icon" href="{rel}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{rel}seo.css?v={VER}">
 {ld_html}{script_block(rel)}
+<link rel="stylesheet" href="{rel}winter-sale.css?v=20261217"><script defer src="{rel}winter-sale.js?v=20261217"></script>
 </head><body>
 <a class="skip" href="#main">Перейти к содержимому</a>
 <header class="top"><a class="logo" href="{rel}index.html">{esc(BRAND)}</a>
